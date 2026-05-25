@@ -1,0 +1,328 @@
+
+<h2 class="sr-only">볼록성 시뮬레이션 — P, Q를 드래그하여 아래로 볼록·위로 볼록을 직접 확인합니다</h2>
+
+<style>
+.bp{background:#185FA5;color:#E6F1FB;border:none;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;padding:0 16px;cursor:pointer;transition:filter .15s;}
+.bp:hover{filter:brightness(1.15);}
+.bp:active{filter:brightness(.9);}
+.pp{font-size:12px;padding:4px 12px;border-radius:20px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);font-family:var(--font-mono);cursor:pointer;color:var(--color-text-primary);transition:background .1s;}
+.pp:hover{background:var(--color-background-tertiary);}
+.cb{border-radius:var(--border-radius-md);padding:13px 14px;transition:opacity .22s;}
+.cb.on{opacity:1;}
+.cb.off{opacity:0.28;}
+.cb.idle{opacity:0.72;}
+</style>
+
+<div style="display:flex;gap:18px;padding:1rem 0;align-items:flex-start;">
+
+  <div style="flex:1.3;min-width:0;display:flex;flex-direction:column;gap:7px;">
+    <div style="position:relative;">
+      <canvas id="cc" width="500" height="315" style="width:100%;display:block;border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);cursor:default;touch-action:none;"></canvas>
+      <div style="position:absolute;bottom:9px;right:11px;font-size:10px;color:rgba(128,128,128,0.5);pointer-events:none;">P · Q 드래그하여 이동</div>
+    </div>
+    <canvas id="cc2" width="500" height="175" style="width:100%;display:block;border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);"></canvas>
+  </div>
+
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;">
+
+    <div>
+      <label for="fi" style="font-size:14px;font-weight:500;color:var(--color-text-primary);display:block;margin-bottom:6px;">f(x) =</label>
+      <div style="display:flex;gap:7px;">
+        <input id="fi" type="text" value="x^2" style="flex:1;font-family:var(--font-mono);font-size:13px;" />
+        <button class="bp" onclick="go()">적용 ↗</button>
+      </div>
+    </div>
+
+    <div style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px 13px;">
+      <p style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin:0 0 11px;"><i class="ti ti-point" aria-hidden="true" style="font-size:13px;vertical-align:-1px;margin-right:3px;"></i>점의 위치 (x 좌표)</p>
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span style="font-size:13px;font-weight:500;color:#27AE60;">점 P</span>
+          <span id="pv" style="font-size:12px;font-family:var(--font-mono);color:var(--color-text-secondary);">x = -2.00</span>
+        </div>
+        <input type="range" id="psl" min="-5" max="5" step="0.05" value="-2" style="width:100%;" oninput="slMove('P')" />
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span style="font-size:13px;font-weight:500;color:#C0392B;">점 Q</span>
+          <span id="qv" style="font-size:12px;font-family:var(--font-mono);color:var(--color-text-secondary);">x = 2.00</span>
+        </div>
+        <input type="range" id="qsl" min="-5" max="5" step="0.05" value="2" style="width:100%;" oninput="slMove('Q')" />
+      </div>
+    </div>
+
+    <div>
+      <p style="font-size:12px;color:var(--color-text-secondary);margin:0 0 6px;">예시 함수</p>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;" id="exs"></div>
+    </div>
+
+    <div id="b1" class="cb idle" style="border:0.5px solid rgba(55,138,221,0.45);background:rgba(55,138,221,0.07);">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:9px;">
+        <span style="background:rgba(55,138,221,0.18);color:#0C447C;font-size:11px;font-weight:500;padding:2px 10px;border-radius:20px;white-space:nowrap;">f''(x) &gt; 0</span>
+        <span style="font-size:14px;font-weight:500;color:var(--color-text-primary);">아래로 볼록</span>
+      </div>
+      <p style="font-size:12px;color:var(--color-text-secondary);margin:0 0 5px;line-height:1.7;">곡선 부분이 선분 PQ보다 항상 <span style="font-weight:500;color:#185FA5;">아래쪽</span>에 있음</p>
+      <p style="font-size:12px;color:var(--color-text-secondary);margin:0;line-height:1.7;">접선의 기울기 f'(x)가 구간에서 <span style="font-weight:500;color:#185FA5;">증가</span></p>
+    </div>
+
+    <div id="b2" class="cb idle" style="border:0.5px solid rgba(192,57,43,0.45);background:rgba(192,57,43,0.07);">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:9px;">
+        <span style="background:rgba(192,57,43,0.18);color:#791F1F;font-size:11px;font-weight:500;padding:2px 10px;border-radius:20px;white-space:nowrap;">f''(x) &lt; 0</span>
+        <span style="font-size:14px;font-weight:500;color:var(--color-text-primary);">위로 볼록</span>
+      </div>
+      <p style="font-size:12px;color:var(--color-text-secondary);margin:0 0 5px;line-height:1.7;">곡선 부분이 선분 PQ보다 항상 <span style="font-weight:500;color:#A32D2D;">위쪽</span>에 있음</p>
+      <p style="font-size:12px;color:var(--color-text-secondary);margin:0;line-height:1.7;">접선의 기울기 f'(x)가 구간에서 <span style="font-weight:500;color:#A32D2D;">감소</span></p>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.min.js"></script>
+<script>
+const EX=[['x²','x^2'],['-x²','-x^2'],['x³','x^3'],['sin(x)','sin(x)'],['cos(x)','cos(x)'],['x⁴−4x²','x^4-4*x^2']];
+document.getElementById('exs').innerHTML=EX.map(([l,e])=>`<button class="pp" onclick="sf('${e}')">${l}</button>`).join('');
+document.getElementById('fi').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+
+const PAD ={t:42,r:24,b:44,l:52};
+const PAD2={t:24,r:24,b:36,l:52};
+const cc =document.getElementById('cc');
+const cc2=document.getElementById('cc2');
+let vw={xMin:-5,xMax:5,yMin:-5,yMax:5};
+let gf=null,pX=-2,qX=2,dragPt=null;
+
+const H1=1e-6,H2=1e-4;
+function dF(f,x){return(f(x+H1)-f(x-H1))/(2*H1);}
+function d2F(f,x){return(f(x+H2)-2*f(x)+f(x-H2))/(H2*H2);}
+function nTk(r,n){const q=r/n,m=Math.pow(10,Math.floor(Math.log10(q)));return([1,2,5,10].find(v=>v*m>=q)||10)*m;}
+function gPW(){return cc.width-PAD.l-PAD.r;}
+function gPH(){return cc.height-PAD.t-PAD.b;}
+function TX(x){return PAD.l+(x-vw.xMin)/(vw.xMax-vw.xMin)*gPW();}
+function TY(y){return PAD.t+(1-(y-vw.yMin)/(vw.yMax-vw.yMin))*gPH();}
+function toDataX(cx){return vw.xMin+(cx-PAD.l)/gPW()*(vw.xMax-vw.xMin);}
+function getE(e){const r=cc.getBoundingClientRect(),sx=cc.width/r.width,sy=cc.height/r.height,s=e.touches?e.touches[0]:e;return{cx:(s.clientX-r.left)*sx,cy:(s.clientY-r.top)*sy};}
+
+function nearPt(cx,cy){
+  if(!gf)return null;
+  const dp=Math.hypot(cx-TX(pX),cy-TY(gf(pX)));
+  const dq=Math.hypot(cx-TX(qX),cy-TY(gf(qX)));
+  if(dp<22&&dp<=dq)return'P';if(dq<22)return'Q';return null;
+}
+function mvPt(pt,cx){
+  const nx=Math.max(vw.xMin+.01,Math.min(vw.xMax-.01,toDataX(cx)));
+  if(pt==='P'){pX=Math.min(nx,qX-.08);document.getElementById('psl').value=pX;document.getElementById('pv').textContent=`x = ${pX.toFixed(2)}`;}
+  else{qX=Math.max(nx,pX+.08);document.getElementById('qsl').value=qX;document.getElementById('qv').textContent=`x = ${qX.toFixed(2)}`;}
+  draw();
+}
+cc.addEventListener('mousedown',e=>{const{cx,cy}=getE(e);dragPt=nearPt(cx,cy);if(dragPt)cc.style.cursor='grabbing';});
+cc.addEventListener('mousemove',e=>{const{cx,cy}=getE(e);if(dragPt)mvPt(dragPt,cx);else if(gf)cc.style.cursor=nearPt(cx,cy)?'grab':'default';});
+cc.addEventListener('mouseup',()=>{dragPt=null;cc.style.cursor='default';});
+cc.addEventListener('mouseleave',()=>{dragPt=null;});
+cc.addEventListener('touchstart',e=>{e.preventDefault();const{cx,cy}=getE(e);dragPt=nearPt(cx,cy);},{passive:false});
+cc.addEventListener('touchmove',e=>{e.preventDefault();if(dragPt){const{cx}=getE(e);mvPt(dragPt,cx);}},{passive:false});
+cc.addEventListener('touchend',()=>{dragPt=null;});
+
+function slMove(pt){
+  if(pt==='P'){pX=Math.min(parseFloat(document.getElementById('psl').value),qX-.08);document.getElementById('psl').value=pX;document.getElementById('pv').textContent=`x = ${pX.toFixed(2)}`;}
+  else{qX=Math.max(parseFloat(document.getElementById('qsl').value),pX+.08);document.getElementById('qsl').value=qX;document.getElementById('qv').textContent=`x = ${qX.toFixed(2)}`;}
+  draw();
+}
+function sf(e){document.getElementById('fi').value=e;go();}
+function go(){
+  const expr=document.getElementById('fi').value.trim();if(!expr)return;
+  let c;try{c=math.compile(expr);}catch{return;}
+  const f=x=>{try{const v=c.evaluate({x});return typeof v==='number'&&isFinite(v)?v:NaN;}catch{return NaN;}};
+  gf=f;
+  const ys=[];for(let i=0;i<=300;i++){const y=f(vw.xMin+(vw.xMax-vw.xMin)*i/300);if(isFinite(y))ys.push(y);}
+  if(ys.length>1){const mn=Math.min(...ys),mx=Math.max(...ys),yr=Math.max(mx-mn,.5);vw.yMin=mn-yr*.22;vw.yMax=mx+yr*.22;}
+  pX=vw.xMin+(vw.xMax-vw.xMin)*.25;qX=vw.xMin+(vw.xMax-vw.xMin)*.75;
+  document.getElementById('psl').value=pX;document.getElementById('qsl').value=qX;
+  document.getElementById('pv').textContent=`x = ${pX.toFixed(2)}`;
+  document.getElementById('qv').textContent=`x = ${qX.toFixed(2)}`;
+  draw();
+}
+
+function getAvg(){
+  let s=0,n=0;
+  for(let i=0;i<=24;i++){const x=pX+(qX-pX)*i/24,v=d2F(gf,x);if(isFinite(v)){s+=v;n++;}}
+  return n?s/n:0;
+}
+function updBoxes(avg){
+  const b1=document.getElementById('b1'),b2=document.getElementById('b2');
+  if(avg>0.06){b1.className='cb on';b2.className='cb off';}
+  else if(avg<-0.06){b1.className='cb off';b2.className='cb on';}
+  else{b1.className='cb idle';b2.className='cb idle';}
+}
+function arw(ctx,x1,y1,x2,y2,col,lw){
+  const a=Math.atan2(y2-y1,x2-x1),h=9;
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=lw;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-h*Math.cos(a-Math.PI/5),y2-h*Math.sin(a-Math.PI/5));
+  ctx.lineTo(x2-h*Math.cos(a+Math.PI/5),y2-h*Math.sin(a+Math.PI/5));
+  ctx.closePath();ctx.fill();
+}
+
+function drawAxesAndGrid(ctx,pw,ph,xMin,xMax,yMin,yMax,TX_,TY_,padL,padT,xS,yS,dk){
+  const gC=dk?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.07)';
+  const aC=dk?'rgba(255,255,255,0.30)':'rgba(0,0,0,0.36)';
+  ctx.strokeStyle=gC;ctx.lineWidth=1;
+  for(let x=Math.ceil(xMin/xS)*xS;x<=xMax+xS*.01;x+=xS){ctx.beginPath();ctx.moveTo(TX_(x),padT);ctx.lineTo(TX_(x),padT+ph);ctx.stroke();}
+  for(let y=Math.ceil(yMin/yS)*yS;y<=yMax+yS*.01;y+=yS){ctx.beginPath();ctx.moveTo(padL,TY_(y));ctx.lineTo(padL+pw,TY_(y));ctx.stroke();}
+  ctx.strokeStyle=aC;ctx.lineWidth=1.5;
+  const y0=(yMin<=0&&yMax>=0)?TY_(0):-1,x0=(xMin<=0&&xMax>=0)?TX_(0):-1;
+  if(y0>0){ctx.beginPath();ctx.moveTo(padL,y0);ctx.lineTo(padL+pw,y0);ctx.stroke();}
+  if(x0>0){ctx.beginPath();ctx.moveTo(x0,padT);ctx.lineTo(x0,padT+ph);ctx.stroke();}
+  return{y0,x0};
+}
+
+function paint(){
+  const ctx=cc.getContext('2d');
+  const W=cc.width,H=cc.height,pw=gPW(),ph=gPH();
+  const{xMin,xMax,yMin,yMax}=vw;
+  ctx.clearRect(0,0,W,H);
+  const dk=window.matchMedia('(prefers-color-scheme:dark)').matches;
+  ctx.fillStyle=dk?'#1c1c1e':'#fafafa';ctx.fillRect(0,0,W,H);
+  const tC=dk?'rgba(200,200,200,0.65)':'rgba(50,50,50,0.65)';
+  const aC=dk?'rgba(255,255,255,0.30)':'rgba(0,0,0,0.36)';
+  const xS=nTk(xMax-xMin,8),yS=nTk(yMax-yMin,6);
+
+  ctx.save();ctx.beginPath();ctx.rect(PAD.l-1,PAD.t-1,pw+2,ph+2);ctx.clip();
+  const{y0,x0}=drawAxesAndGrid(ctx,pw,ph,xMin,xMax,yMin,yMax,TX,TY,PAD.l,PAD.t,xS,yS,dk);
+
+  if(gf){
+    const f=gf,f1=f(pX),f2=f(qX);
+    const avg=getAvg();const up=avg>0.06,dn=avg<-0.06;
+
+    ctx.beginPath();ctx.moveTo(TX(pX),TY(f1));ctx.lineTo(TX(qX),TY(f2));
+    for(let i=120;i>=0;i--){const x=pX+(qX-pX)*i/120;ctx.lineTo(TX(x),TY(f(x)));}
+    ctx.closePath();
+    ctx.fillStyle=up?'rgba(55,138,221,0.13)':dn?'rgba(192,57,43,0.13)':'rgba(128,128,128,0.09)';ctx.fill();
+
+    ctx.strokeStyle='#378ADD';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';
+    let st=false;ctx.beginPath();
+    for(let i=0;i<=900;i++){const x=xMin+(xMax-xMin)*i/900,y=f(x),px=TX(x),py=TY(y);if(!isFinite(y)||py<PAD.t-60||py>PAD.t+ph+60){st=false;continue;}if(!st){ctx.moveTo(px,py);st=true;}else ctx.lineTo(px,py);}
+    ctx.stroke();
+
+    ctx.strokeStyle=dk?'rgba(255,255,255,0.55)':'rgba(30,30,30,0.55)';ctx.lineWidth=1.8;ctx.setLineDash([6,4]);
+    ctx.beginPath();ctx.moveTo(TX(pX),TY(f1));ctx.lineTo(TX(qX),TY(f2));ctx.stroke();ctx.setLineDash([]);
+
+    const scX=pw/(xMax-xMin),scY=ph/(yMax-yMin);
+    const arC=up?'rgba(24,95,165,0.70)':dn?'rgba(160,43,43,0.70)':'rgba(90,90,90,0.60)';
+    for(let i=0;i<=6;i++){
+      const x=pX+(qX-pX)*i/6,y=f(x);if(!isFinite(y))continue;
+      const sl=dF(f,x);if(!isFinite(sl))continue;
+      const ang=Math.atan2(-sl*scY,scX),hl=24;
+      arw(ctx,TX(x)-hl*Math.cos(ang),TY(y)-hl*Math.sin(ang),TX(x)+hl*Math.cos(ang),TY(y)+hl*Math.sin(ang),arC,1.6);
+    }
+    [{x:pX,lbl:'P',col:'#27AE60'},{x:qX,lbl:'Q',col:'#C0392B'}].forEach(({x,lbl,col})=>{
+      const y=f(x);if(!isFinite(y))return;
+      const px=TX(x),py=TY(y);
+      ctx.fillStyle=col;ctx.strokeStyle=dk?'#1c1c1e':'#fafafa';ctx.lineWidth=2.5;
+      ctx.beginPath();ctx.arc(px,py,7,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle=col;ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+      ctx.fillText(lbl,px,py<PAD.t+ph*.5?py+21:py-14);
+    });
+    updBoxes(avg);
+    const bTxt=up?"f''(x) > 0":dn?"f''(x) < 0":"혼합";
+    const bCol=up?'#0C447C':dn?'#791F1F':'rgba(80,80,80,0.85)';
+    const bBg=up?'rgba(55,138,221,0.16)':dn?'rgba(192,57,43,0.16)':'rgba(120,120,120,0.13)';
+    ctx.font='bold 12px sans-serif';
+    const bw=ctx.measureText(bTxt).width+20;
+    const bx=PAD.l+pw-bw-5,by=PAD.t+6;
+    ctx.fillStyle=bBg;ctx.fillRect(bx,by,bw,22);
+    ctx.fillStyle=bCol;ctx.textAlign='center';ctx.fillText(bTxt,bx+bw/2,by+15);
+  }
+  ctx.restore();
+
+  ctx.fillStyle=tC;ctx.font='11px monospace';
+  for(let x=Math.ceil(xMin/xS)*xS;x<=xMax+xS*.01;x+=xS){if(Math.abs(x)<xS*.05)continue;ctx.textAlign='center';ctx.fillText(+(x.toFixed(2)),TX(x),(gf&&(vw.yMin<=0&&vw.yMax>=0))?TY(0)+15:PAD.t+gPH()+15);}
+  for(let y=Math.ceil(yMin/yS)*yS;y<=yMax+yS*.01;y+=yS){if(Math.abs(y)<yS*.05)continue;ctx.textAlign='right';ctx.fillText(+(y.toFixed(2)),(vw.xMin<=0&&vw.xMax>=0)?TX(0)-5:PAD.l-5,TY(y)+4);}
+  ctx.fillStyle=aC;ctx.font='13px sans-serif';
+  if(vw.yMin<=0&&vw.yMax>=0){ctx.textAlign='left';ctx.fillText('x',PAD.l+gPW()+8,TY(0)+5);}
+  if(vw.xMin<=0&&vw.xMax>=0){ctx.textAlign='center';ctx.fillText('y',TX(0),PAD.t-12);}
+  ctx.fillStyle='#378ADD';ctx.font='500 13px sans-serif';ctx.textAlign='left';
+  ctx.fillText('y = f(x)',PAD.l+5,PAD.t+20);
+}
+
+function paintFpp(){
+  if(!gf)return;
+  const ctx=cc2.getContext('2d');
+  const W=cc2.width,H=cc2.height;
+  const pw=W-PAD2.l-PAD2.r,ph=H-PAD2.t-PAD2.b;
+  const{xMin,xMax}=vw;
+
+  const N=500,vs=[];
+  for(let i=0;i<=N;i++){const x=xMin+(xMax-xMin)*i/N,v=d2F(gf,x);if(isFinite(v))vs.push(v);}
+  let yMin=vs.length?Math.min(...vs):-2,yMax=vs.length?Math.max(...vs):2;
+  const yr=Math.max(yMax-yMin,.5);
+  yMin=Math.min(yMin-yr*.18,-0.2);yMax=Math.max(yMax+yr*.18,0.2);
+
+  const TX2=x=>PAD2.l+(x-xMin)/(xMax-xMin)*pw;
+  const TY2=y=>PAD2.t+(1-(y-yMin)/(yMax-yMin))*ph;
+
+  ctx.clearRect(0,0,W,H);
+  const dk=window.matchMedia('(prefers-color-scheme:dark)').matches;
+  ctx.fillStyle=dk?'#1c1c1e':'#fafafa';ctx.fillRect(0,0,W,H);
+  const tC=dk?'rgba(200,200,200,0.65)':'rgba(50,50,50,0.65)';
+  const aC=dk?'rgba(255,255,255,0.30)':'rgba(0,0,0,0.36)';
+  const xS=nTk(xMax-xMin,8),yS=nTk(yMax-yMin,4);
+
+  ctx.save();ctx.beginPath();ctx.rect(PAD2.l-1,PAD2.t-1,pw+2,ph+2);ctx.clip();
+  const{y0,x0}=drawAxesAndGrid(ctx,pw,ph,xMin,xMax,yMin,yMax,TX2,TY2,PAD2.l,PAD2.t,xS,yS,dk);
+
+  // Shade area between f'' curve and x-axis in [pX, qX]
+  const avg=getAvg(),up=avg>0.06,dn=avg<-0.06;
+  const baseY=y0>0?y0:(yMin>0?PAD2.t+ph:PAD2.t);
+  ctx.beginPath();ctx.moveTo(TX2(pX),baseY);
+  for(let i=0;i<=120;i++){const x=pX+(qX-pX)*i/120,y=d2F(gf,x);if(isFinite(y))ctx.lineTo(TX2(x),TY2(y));}
+  ctx.lineTo(TX2(qX),baseY);ctx.closePath();
+  ctx.fillStyle=up?'rgba(55,138,221,0.18)':dn?'rgba(192,57,43,0.18)':'rgba(128,128,128,0.10)';ctx.fill();
+
+  // f''(x) curve — purple
+  ctx.strokeStyle='#9B59B6';ctx.lineWidth=2.2;ctx.lineJoin='round';ctx.lineCap='round';
+  let st=false;ctx.beginPath();
+  for(let i=0;i<=N;i++){
+    const x=xMin+(xMax-xMin)*i/N,y=d2F(gf,x),px=TX2(x),py=TY2(y);
+    if(!isFinite(y)||py<PAD2.t-40||py>PAD2.t+ph+40){st=false;continue;}
+    if(!st){ctx.moveTo(px,py);st=true;}else ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+
+  // Vertical lines at pX and qX
+  [[pX,'#27AE60'],[qX,'#C0392B']].forEach(([x,col])=>{
+    ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(TX2(x),PAD2.t);ctx.lineTo(TX2(x),PAD2.t+ph);ctx.stroke();
+    ctx.setLineDash([]);
+  });
+
+  ctx.restore();
+
+  // Tick labels (x-axis)
+  ctx.fillStyle=tC;ctx.font='10px monospace';
+  for(let x=Math.ceil(xMin/xS)*xS;x<=xMax+xS*.01;x+=xS){
+    if(Math.abs(x)<xS*.05)continue;ctx.textAlign='center';
+    ctx.fillText(+(x.toFixed(2)),TX2(x),y0>0?y0+13:PAD2.t+ph+13);
+  }
+  // Tick labels (y-axis)
+  for(let y=Math.ceil(yMin/yS)*yS;y<=yMax+yS*.01;y+=yS){
+    if(Math.abs(y)<yS*.05)continue;ctx.textAlign='right';
+    ctx.fillText(+(y.toFixed(2)),x0>0?x0-4:PAD2.l-4,TY2(y)+4);
+  }
+  ctx.fillStyle=aC;ctx.font='12px sans-serif';
+  if(yMin<=0&&yMax>=0){ctx.textAlign='left';ctx.fillText('x',PAD2.l+pw+8,TY2(0)+5);}
+  if(xMin<=0&&xMax>=0){ctx.textAlign='center';ctx.fillText('y',TX2(0),PAD2.t-8);}
+
+  // P, Q labels above vertical lines
+  [[pX,'#27AE60','P'],[qX,'#C0392B','Q']].forEach(([x,col,lbl])=>{
+    ctx.fillStyle=col;ctx.font='bold 11px sans-serif';ctx.textAlign='center';
+    ctx.fillText(lbl,TX2(x),PAD2.t-5);
+  });
+
+  // f''(x) label
+  ctx.fillStyle='#9B59B6';ctx.font='500 12px sans-serif';ctx.textAlign='left';
+  ctx.fillText("y = f''(x)",PAD2.l+5,PAD2.t+17);
+}
+
+function draw(){paint();paintFpp();}
+go();
+</script>
